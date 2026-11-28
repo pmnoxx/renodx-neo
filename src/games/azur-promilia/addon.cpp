@@ -8,7 +8,7 @@
 #define DEBUG_LEVEL_0
 
 // Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.1"
+#define MOD_VERSION "1.2.2"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
@@ -476,7 +476,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
           renodx::utils::settings::UpdateSetting("ColorGradeShadows", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeContrast", 42.f);
-          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 70.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 67.f);
           renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
           renodx::utils::settings::UpdateSetting("ColorGradeFlare", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
