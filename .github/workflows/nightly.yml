@@ -11,7 +11,9 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
+    environment: renodx-signing
     env:
       SCCACHE_GHA_ENABLED: "true"
       SCCACHE_CACHE_SIZE: "5G"
@@ -87,6 +89,13 @@ jobs:
       
       - name: Copy Binaries (PDBs)
         run: copy build\release\*.pdb githubrelease\
+
+      - name: Sign release addons
+        shell: pwsh
+        run: .\scripts\sign-release-addons.ps1 -ReleaseDirectory githubrelease
+        env:
+          RENODX_SIGNING_PFX_BASE64: ${{ secrets.RENODX_SIGNING_PFX_BASE64 }}
+          RENODX_SIGNING_PFX_PASSWORD: ${{ secrets.RENODX_SIGNING_PFX_PASSWORD }}
 
       - name: Put current date into a variable
         run: |

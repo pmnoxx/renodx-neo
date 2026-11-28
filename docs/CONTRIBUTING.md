@@ -69,6 +69,34 @@ Build the project
 
 * `cmake --build --preset clang-x64-release`
 
+## Release signing
+
+Nightly and Snapshot sign every staged `.addon32` and `.addon64` before publishing.
+In the release repository, create a GitHub Actions environment named
+`renodx-signing` under **Settings → Environments**. Under **Deployment branches
+and tags**, select **Selected branches and tags** and add `main` as a branch.
+
+Use an existing self-signed code-signing certificate or run these commands in
+PowerShell on Windows, from a private folder outside the checkout.
+
+```powershell
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=RenoDX' `
+    -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable
+$password = Read-Host 'Choose a PFX password' -AsSecureString
+Export-PfxCertificate -Cert $cert -FilePath .\renodx-signing.pfx -Password $password
+Export-Certificate -Cert $cert -FilePath .\renodx-signing.cer
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\renodx-signing.pfx))) | Set-Clipboard
+```
+
+Add these two **environment secrets** before deploying the workflow changes.
+
+- `RENODX_SIGNING_PFX_BASE64` holds the single-line base64 PFX copied to the clipboard.
+- `RENODX_SIGNING_PFX_PASSWORD` holds the password used to export the PFX.
+
+Keep the PFX private. Users who choose to trust the signer need the public
+`.cer` and should verify its fingerprint through a trusted channel. Replace
+the certificate and both secrets before it expires.
+
 ### LLVM shader sources
 
 DXIL LLVM text can be checked in as `name_0x12345678.ll` or
