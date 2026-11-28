@@ -12,6 +12,9 @@
 // swap chain receives linear values and the intermediate encoding defaults to None.
 float3 UpgradeUberPost(float3 untonemapped, float3 graded_sdr) {
   float3 output_color = graded_sdr;
+  // The game's contrast ((x - 0.5) * c + 0.5) runs before capture and pushes dark pixels negative;
+  // RenoDRT flare/contrast pow() turns those into NaN (black grass).
+  untonemapped = max(0.f, untonemapped);
   if (RENODX_TONE_MAP_TYPE != 0.f) {
     output_color = renodx::draw::ToneMapPass(untonemapped, graded_sdr);
   }

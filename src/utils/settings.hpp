@@ -895,3 +895,66 @@ static void Use(
 }
 
 }  // namespace renodx::utils::settings
+
+// Debug bridge for Display Commander's pipe (`host renodx ...`): list | get <key> | set <key> <value> | press <button label>.
+// Writes NUL-terminated text to out; returns 1 on success, 0 on error.
+// shortcut: uses the settings pointer of the TU that defines it; fine while only addon.cpp includes settings.hpp.
+extern "C" __declspec(dllexport) inline int RenoDXDebugCommand(const char* line, char* out, int out_cap) {
+  namespace s = renodx::utils::settings;
+  std::string reply;
+  bool ok = false;
+  std::string_view rest = line != nullptr ? line : "";
+  auto next = [&rest]() {
+    while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+    const auto end = rest.find(' ');
+    std::string word(rest.substr(0, end));
+    rest.remove_prefix(end == std::string_view::npos ? rest.size() : end);
+    return word;
+  };
+  const std::string cmd = next();
+  const std::string key = next();
+  while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+  s::Setting* setting = (s::settings != nullptr && !key.empty()) ? s::FindSetting(key) : nullptr;
+  if (cmd == "press" && s::settings != nullptr) {  // buttons have no key; match the full label ("HDR Look 2")
+    const std::string label = rest.empty() ? key : key + " " + std::string(rest);
+    for (auto* item : *s::settings) {
+      if (item->value_type == s::SettingValueType::BUTTON && item->label == label) setting = item;
+    }
+  }
+  if (s::settings == nullptr) {
+    reply = "settings not initialized";
+  } else if (cmd == "list") {
+    for (auto* item : *s::settings) {
+      if (item->key.empty()) continue;
+      reply += item->key + " = ";
+      reply += item->HasNumericValue() ? std::to_string(item->GetValue())
+               : item->value_type == s::SettingValueType::BUTTON ? std::string("<button>")
+                                                                  : item->GetTextValue();
+      reply += "  (" + item->label + ")\n";
+    }
+    ok = true;
+  } else if (setting == nullptr) {
+    reply = key.empty() ? "usage: list | get <key> | set <key> <value> | press <button label>" : "unknown key: " + key;
+  } else if (cmd == "get") {
+    reply = setting->HasNumericValue() ? std::to_string(setting->GetValue()) : setting->GetTextValue();
+    ok = true;
+  } else if (cmd == "set") {
+    ok = setting->HasNumericValue() ? s::UpdateSetting(key, std::strtof(std::string(rest).c_str(), nullptr))
+                                    : s::UpdateSetting(key, std::string(rest));
+    if (ok) setting->on_change();
+    reply = ok ? key + " = " + (setting->HasNumericValue() ? std::to_string(setting->GetValue()) : setting->GetTextValue())
+               : "set failed for " + key;
+  } else if (cmd == "press" && setting->value_type == s::SettingValueType::BUTTON) {
+    if (setting->on_click()) setting->on_change();
+    reply = "pressed " + setting->label;
+    ok = true;
+  } else {
+    reply = "unknown command: " + cmd;
+  }
+  if (out != nullptr && out_cap > 0) {
+    const size_t n = std::min(reply.size(), static_cast<size_t>(out_cap - 1));
+    std::memcpy(out, reply.data(), n);
+    out[n] = '\0';
+  }
+  return ok ? 1 : 0;
+}

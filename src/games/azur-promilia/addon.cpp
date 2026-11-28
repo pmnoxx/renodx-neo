@@ -398,7 +398,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ColorGradeContrast", 50.f);
           renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 55.f);
           renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
-          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
         },
     },    new renodx::utils::settings::Setting{
@@ -418,9 +418,9 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
           renodx::utils::settings::UpdateSetting("ColorGradeShadows", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeContrast", 42.f);
-          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 87.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 60.f);
           renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
-          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
         },
     },
@@ -513,7 +513,7 @@ bool OnCopyTextureRegion(reshade::api::command_list* cmd_list, reshade::api::res
 }  // namespace
 
 extern "C" __declspec(dllexport) constexpr const char* NAME = "RenoDX";
-extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.2.0";
+extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.2.1";
 
 BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
   switch (fdw_reason) {
@@ -627,7 +627,7 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
 
         settings.push_back(new renodx::utils::settings::Setting{
             .value_type = renodx::utils::settings::SettingValueType::TEXT,
-            .label = "Version: 1.2.0",
+            .label = "Version: 1.2.1",
             .section = "Misc",
         });
 
