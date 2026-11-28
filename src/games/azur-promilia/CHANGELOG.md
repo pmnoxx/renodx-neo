@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-11-28
+
+- Photo mode soft light, grain, and color LUT filters (`0x47483AE3`, `0x9ABC5801`, `0x39F8E689`, `0xCF1767F7`, `0xD467FF28`) keep HDR highlights instead of clamping to paper white.
+- The final anti-aliasing pass (`0xF7657A0B`) no longer clamps its output.
+
 ## 1.0.0 — 2026-11-28
 
 - Photo mode no longer caps highlights at paper white: the photo color filter (`0x2C2757D1`) keeps HDR values through exposure, white balance, contrast, and saturation.

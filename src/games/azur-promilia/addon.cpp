@@ -20,7 +20,8 @@
 namespace {
 
 // uberpost/: all 22 desktop UberPost variants; 0xC8BC5058 / 0x29D16C42: sign-safe sRGB blits;
-// 0x2C2757D1: photo mode color filter without its SDR clamps;
+// photofilter/: photo mode Composite (4 keyword variants) and LutFilter (2) without their SDR clamps;
+// 0xF7657A0B: FinalPost AA without its output clamp;
 // 0x32A3A775 / 0xBDA4C736: TMP and UI/Default vertex shaders (UID hiding).
 renodx::mods::shader::CustomShaders custom_shaders = {__ALL_CUSTOM_SHADERS};
 
@@ -410,7 +411,7 @@ bool initialized = false;
 }  // namespace
 
 extern "C" __declspec(dllexport) constexpr const char* NAME = "RenoDX";
-extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.0.0";
+extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.1.0";
 
 BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
   switch (fdw_reason) {
@@ -621,7 +622,7 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
 
         settings.push_back(new renodx::utils::settings::Setting{
             .value_type = renodx::utils::settings::SettingValueType::TEXT,
-            .label = "Version: 1.0.0",
+            .label = "Version: 1.1.0",
             .section = "Misc",
         });
 
