@@ -418,7 +418,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
           renodx::utils::settings::UpdateSetting("ColorGradeShadows", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeContrast", 42.f);
-          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 60.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 87.f);
           renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
           renodx::utils::settings::UpdateSetting("ColorGradeFlare", 40.f);
           renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
