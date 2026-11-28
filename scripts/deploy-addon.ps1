@@ -4,7 +4,7 @@
 #   pwsh scripts/deploy-addon.ps1 -Mod heavenburnsred [-Config Debug|Release] [-GameDir <folder>]
 #
 # The game folder is resolved from src/games/<mod>/metadata.json (deploy.steam_appid + deploy.game_exe)
-# unless -GameDir is given. If the deployed addon is locked because the game has it loaded, the locked
+# unless -GameDir is given or scripts/deploy-dirs.local.json maps the mod to a folder. If the deployed addon is locked because the game has it loaded, the locked
 # file is renamed to `<name>.old` (Windows allows renaming a loaded DLL) and the new build is copied
 # next to it; ReShade only loads `*.addon64`/`*.addon32`, so the `.old` file is ignored on the next launch.
 
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..') | Select-Object -ExpandProperty Path
 $metadataPath = Join-Path $repoRoot "src\games\$Mod\metadata.json"
 $metadata = $null
-if (Test-Path $metadataPath) { $metadata = Get-Content $metadataPath -Raw | ConvertFrom-Json }
+if (Test-Path $metadataPath) { $metadata = Get-Content $metadataPath -Raw -Encoding UTF8 | ConvertFrom-Json }
 
 $extension = 'addon64'
 if ($metadata -and $metadata.deploy -and $metadata.deploy.architecture -eq 'x86') { $extension = 'addon32' }
@@ -27,13 +27,25 @@ $fileName = "renodx-$Mod.$extension"
 $source = Join-Path $repoRoot "build\$Config\$fileName"
 if (-not (Test-Path $source)) { throw "Build output not found: $source" }
 
+# Sign local test builds with the self-signed cert shared with Display Commander's local build
+# (created by its scripts/sign_dc.ps1). Re-signing is byte-identical, so the up-to-date check still works.
+$pfx = Join-Path $HOME '.dc-codesign\dc-selfsigned.pfx'
+if (Test-Path $pfx) {
+  $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($pfx)
+  $sig = Set-AuthenticodeSignature -LiteralPath $source -Certificate $cert -HashAlgorithm SHA256
+  # The self-signed root is untrusted, so the status is UnknownError; only a missing signer is a failure.
+  if (-not $sig.SignerCertificate) { Write-Warning "Signing failed: $source : $($sig.StatusMessage)" }
+} else {
+  Write-Warning "Signing skipped: $pfx not found (run Display Commander's local build once to create it)."
+}
+
 function Get-SteamLibraries {
   $steamPath = (Get-ItemProperty -Path 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction SilentlyContinue).SteamPath
   if (-not $steamPath) { return @() }
   $libraries = @($steamPath -replace '/', '\')
   $vdf = Join-Path $steamPath 'steamapps\libraryfolders.vdf'
   if (Test-Path $vdf) {
-    foreach ($match in [regex]::Matches((Get-Content $vdf -Raw), '"path"\s+"([^"]+)"')) {
+    foreach ($match in [regex]::Matches((Get-Content $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) {
       $libraries += $match.Groups[1].Value -replace '\\\\', '\'
     }
   }
@@ -48,7 +60,7 @@ function Resolve-GameDir {
   foreach ($library in Get-SteamLibraries) {
     $manifest = Join-Path $library "steamapps\appmanifest_$appId.acf"
     if (-not (Test-Path $manifest)) { continue }
-    $installDir = [regex]::Match((Get-Content $manifest -Raw), '"installdir"\s+"([^"]+)"').Groups[1].Value
+    $installDir = [regex]::Match((Get-Content $manifest -Raw -Encoding UTF8), '"installdir"\s+"([^"]+)"').Groups[1].Value
     $root = Join-Path $library "steamapps\common\$installDir"
     $exe = $metadata.deploy.game_exe
     if (-not $exe) { return $root }
@@ -60,6 +72,11 @@ function Resolve-GameDir {
   throw "Steam app $appId is not installed in any Steam library; pass -GameDir."
 }
 
+# Machine-specific folders for mods without a Steam install: scripts/deploy-dirs.local.json, {"<mod>": "<folder>"}.
+$localDirsPath = Join-Path $PSScriptRoot 'deploy-dirs.local.json'
+if (-not $GameDir -and (Test-Path $localDirsPath)) {
+  $GameDir = (Get-Content $localDirsPath -Raw -Encoding UTF8 | ConvertFrom-Json).$Mod
+}
 if (-not $GameDir) { $GameDir = Resolve-GameDir }
 if (-not (Test-Path $GameDir)) { throw "Game folder not found: $GameDir" }
 $destination = Join-Path $GameDir $fileName
