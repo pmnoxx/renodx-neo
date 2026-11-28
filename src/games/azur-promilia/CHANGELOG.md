@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 — 2026-11-28
+
+- Photo mode no longer caps highlights at paper white: the photo color filter (`0x2C2757D1`) keeps HDR values through exposure, white balance, contrast, and saturation.
+
 ## 0.4.0 — 2026-11-27
 
 - Preserve HDR highlights through all four `PostProcess2D` shader variants, including when the game applies a color LUT.
