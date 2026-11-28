@@ -8,7 +8,7 @@
 #define DEBUG_LEVEL_0
 
 // Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.2"
+#define MOD_VERSION "1.2.3"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
@@ -702,6 +702,10 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
                 update_state = 1;
                 // shortcut: detached thread, unloading the addon mid-check (a few seconds) could crash; join on detach if that shows up.
                 std::thread(CheckForUpdates).detach();
+              }
+              ImGui::SameLine();
+              if (ImGui::Button("Changelog")) {
+                renodx::utils::platform::LaunchURL("https://github.com/pmnoxx/renodx-neo/blob/main/src/games/azur-promilia/CHANGELOG.md");
               }
               if (state == 2) {
                 ImGui::SameLine();

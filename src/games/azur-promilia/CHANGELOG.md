@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.3 — 2026-11-28
+
+- **Misc** section: **Changelog** button opens this file on GitHub.
+
+## 1.2.2 — 2026-11-28
+
+- **HDR Look 2** preset saturation set to 67.
+- **Misc** section: **Check for Updates** compares the installed version with GitHub and offers a download.
+
+## 1.2.1 — 2026-11-28
+
+- Grass no longer turns black when **Flare** is raised.
+- **HDR Look** and **HDR Look 2** presets use Flare 40.
+- Display Commander debug pipe can read and change addon settings (`RenoDXDebugCommand` export).
+
+## 1.2.0 — 2026-11-28
+
+- Photo mode saves are no longer black.
+- **Vanilla** and **HDR Look 2** presets.
+- Removed the Resource Upgrades and Display Proxy settings from the UI.
+
 ## 1.1.0 — 2026-11-28
 
 - Photo mode soft light, grain, and color LUT filters (`0x47483AE3`, `0x9ABC5801`, `0x39F8E689`, `0xCF1767F7`, `0xD467FF28`) keep HDR highlights instead of clamping to paper white.
