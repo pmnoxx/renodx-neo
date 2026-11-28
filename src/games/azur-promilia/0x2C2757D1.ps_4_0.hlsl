@@ -1,5 +1,6 @@
 // Photo mode color filter (white balance, exposure, contrast, saturation, vignette). The original
 // saturates its input and its exposure result, capping photo mode at game paper white; both are removed.
+// Unity shader: Hidden/Lens Render Pipeline/PostProcess/PhotoFilter
 #include "./shared.h"
 
 Texture2D<float4> t0 : register(t0);
