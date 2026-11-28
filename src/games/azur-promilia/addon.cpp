@@ -14,6 +14,8 @@
 
 #include "../../mods/shader.hpp"
 #include "../../mods/swapchain.hpp"
+#include "../../utils/render.hpp"
+#include "../../utils/resource_upgrade.hpp"
 #include "../../utils/settings.hpp"
 #include "./shared.h"
 
@@ -356,21 +358,72 @@ renodx::utils::settings::Settings settings = {
         .parse = [](float value) { return value - 1.f; },
         .is_visible = []() { return current_settings_mode >= 2; },
     },
-};
-
-const std::unordered_map<std::string, reshade::api::format> UPGRADE_TARGETS = {
-    {"R8G8B8A8_TYPELESS", reshade::api::format::r8g8b8a8_typeless},
-    {"B8G8R8A8_TYPELESS", reshade::api::format::b8g8r8a8_typeless},
-    {"R8G8B8A8_UNORM", reshade::api::format::r8g8b8a8_unorm},
-    {"B8G8R8A8_UNORM", reshade::api::format::b8g8r8a8_unorm},
-    {"R8G8B8A8_SNORM", reshade::api::format::r8g8b8a8_snorm},
-    {"R8G8B8A8_UNORM_SRGB", reshade::api::format::r8g8b8a8_unorm_srgb},
-    {"B8G8R8A8_UNORM_SRGB", reshade::api::format::b8g8r8a8_unorm_srgb},
-    {"R10G10B10A2_TYPELESS", reshade::api::format::r10g10b10a2_typeless},
-    {"R10G10B10A2_UNORM", reshade::api::format::r10g10b10a2_unorm},
-    {"B10G10R10A2_UNORM", reshade::api::format::b10g10r10a2_unorm},
-    {"R11G11B10_FLOAT", reshade::api::format::r11g11b10_float},
-    {"R16G16B16A16_TYPELESS", reshade::api::format::r16g16b16a16_typeless},
+    new renodx::utils::settings::Setting{
+        .value_type = renodx::utils::settings::SettingValueType::BUTTON,
+        .label = "Vanilla",
+        .section = "Color Grading Templates",
+        .group = "button-line-1",
+        .tint = 0x452F7A,
+        .on_change = []() {
+          renodx::utils::settings::UpdateSetting("ToneMapType", 3.f);
+          renodx::utils::settings::UpdateSetting("ToneMapScaling", 0.f);
+          renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 0.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 0.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 50.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 100.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeShadows", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeContrast", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 0.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 0.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
+        },
+    },
+    new renodx::utils::settings::Setting{
+        .value_type = renodx::utils::settings::SettingValueType::BUTTON,
+        .label = "HDR Look",
+        .section = "Color Grading Templates",
+        .group = "button-line-1",
+        .tint = 0xF8CB7C,
+        .on_change = []() {
+          renodx::utils::settings::UpdateSetting("ToneMapType", 3.f);
+          renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 2.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 1.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 0.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeShadows", 47.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeContrast", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 55.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
+        },
+    },    new renodx::utils::settings::Setting{
+        .value_type = renodx::utils::settings::SettingValueType::BUTTON,
+        .label = "HDR Look 2",
+        .section = "Color Grading Templates",
+        .group = "button-line-1",
+        .tint = 0xDB9D47,
+        .on_change = []() {
+          renodx::utils::settings::UpdateSetting("ToneMapType", 3.f);
+          renodx::utils::settings::UpdateSetting("ToneMapScaling", 0.f);
+          renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 2.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 1.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 100.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 100.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeShadows", 40.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeContrast", 42.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeSaturation", 87.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeBlowout", 35.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeFlare", 50.f);
+          renodx::utils::settings::UpdateSetting("ColorGradeScene", 100.f);
+        },
+    },
 };
 
 void OnPresetOff() {
@@ -388,30 +441,79 @@ void OnPresetOff() {
   //   renodx::utils::settings::UpdateSetting("colorGradeLUTScaling", 0.f);
 }
 
-const auto UPGRADE_TYPE_NONE = 0.f;
-const auto UPGRADE_TYPE_OUTPUT_SIZE = 1.f;
-const auto UPGRADE_TYPE_OUTPUT_RATIO = 2.f;
-const auto UPGRADE_TYPE_ANY = 3.f;
-
-
-void OnPresent(reshade::api::command_queue* queue,
-               reshade::api::swapchain* swapchain,
-               const reshade::api::rect* source_rect,
-               const reshade::api::rect* dest_rect,
-               uint32_t dirty_rect_count,
-               const reshade::api::rect* dirty_rects) {
-  auto* device = queue->get_device();
-  if (device->get_api() == reshade::api::device_api::opengl) {
-    shader_injection.custom_flip_uv_y = 1.f;
-  }
-}
 
 bool initialized = false;
+
+// The photo readback copies an upgraded float texture into the game's 8-bit staging texture. D3D11
+// drops copies between format families, so the photo came out black. Convert through an 8-bit
+// temporary and copy that instead. Returns the temporary, or 0 when the copy needs no help.
+reshade::api::resource ConvertReadbackSource(reshade::api::command_list* cmd_list, reshade::api::resource source,
+                                             reshade::api::resource destination) {
+  auto* device = cmd_list->get_device();
+  auto desc = device->get_resource_desc(destination);
+  if (desc.heap == reshade::api::memory_heap::gpu_only) return {0u};
+  const auto source_desc = device->get_resource_desc(source);
+  const auto source_format = source_desc.texture.format;
+  if (reshade::api::format_to_typeless(source_format) == reshade::api::format_to_typeless(desc.texture.format)) return {0u};
+  // shortcut: same-size readbacks only (the photo's case); a scaling pass would be needed otherwise.
+  if (source_desc.texture.width != desc.texture.width || source_desc.texture.height != desc.texture.height) return {0u};
+
+  const auto target_format = desc.texture.format;
+  desc.heap = reshade::api::memory_heap::gpu_only;
+  desc.texture.format = reshade::api::format_to_typeless(target_format);
+  desc.usage = reshade::api::resource_usage::render_target | reshade::api::resource_usage::copy_source;
+  desc.flags = reshade::api::resource_flags::none;
+  reshade::api::resource temp = {0u};
+  if (!device->create_resource(desc, nullptr, reshade::api::resource_usage::render_target, &temp)) {
+    reshade::log::message(reshade::log::level::warning, "Azur photo readback: temporary texture failed");
+    return {0u};
+  }
+
+  // The game writes 8-bit typeless targets through sRGB views (linear rendering), so encode on write.
+  renodx::utils::render::RenderPass pass;
+  pass.render_target_slots.resources = {temp};
+  pass.render_target_slots.view_descs = {reshade::api::resource_view_desc(
+      (desc.texture.format == target_format) ? reshade::api::format_to_default_typed(target_format, 1) : target_format)};
+  pass.shader_resource_slots.resources = {source};
+  pass.shader_resource_slots.view_descs = {reshade::api::resource_view_desc(reshade::api::format_to_default_typed(source_format, 0))};
+  pass.pipeline_subobjects.vertex_shader = __swap_chain_proxy_vertex_shader_dx11;
+  pass.pipeline_subobjects.pixel_shader = __save_photo_pixel_shader_dx11;
+  pass.render_target_load_op = reshade::api::render_pass_load_op::discard;
+  const bool rendered = pass.Render(cmd_list);
+  pass.DestroyAll(cmd_list);
+  if (!rendered) {
+    reshade::log::message(reshade::log::level::warning, "Azur photo readback: conversion failed");
+    device->destroy_resource(temp);
+    return {0u};
+  }
+  return temp;
+}
+
+// Returning true skips the game's copy, which would fail anyway.
+bool OnCopyResource(reshade::api::command_list* cmd_list, reshade::api::resource source, reshade::api::resource destination) {
+  const auto temp = ConvertReadbackSource(cmd_list, source, destination);
+  if (temp.handle == 0u) return false;
+  cmd_list->copy_resource(temp, destination);
+  cmd_list->get_device()->destroy_resource(temp);  // D3D11 keeps it alive until the copy is done
+  return true;
+}
+
+bool OnCopyTextureRegion(reshade::api::command_list* cmd_list, reshade::api::resource source,
+                         uint32_t source_subresource, const reshade::api::subresource_box* source_box,
+                         reshade::api::resource destination, uint32_t destination_subresource,
+                         const reshade::api::subresource_box* destination_box, reshade::api::filter_mode filter) {
+  if (source_subresource != 0u) return false;  // the temporary has a single subresource
+  const auto temp = ConvertReadbackSource(cmd_list, source, destination);
+  if (temp.handle == 0u) return false;
+  cmd_list->copy_texture_region(temp, 0u, source_box, destination, destination_subresource, destination_box, filter);
+  cmd_list->get_device()->destroy_resource(temp);
+  return true;
+}
 
 }  // namespace
 
 extern "C" __declspec(dllexport) constexpr const char* NAME = "RenoDX";
-extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.1.0";
+extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.2.0";
 
 BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
   switch (fdw_reason) {
@@ -512,63 +614,6 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
           settings.push_back(setting);
         }
 
-        {
-          auto* setting = new renodx::utils::settings::Setting{
-              .key = "SwapChainDeviceProxy",
-              .value_type = renodx::utils::settings::SettingValueType::INTEGER,
-              .default_value = 0.f,
-              .label = "Use Display Proxy",
-              .section = "Display Proxy",
-              .labels = {"Off", "On"},
-              .is_global = true,
-              .is_visible = []() { return current_settings_mode >= 2; },
-          };
-          renodx::utils::settings::LoadSetting(renodx::utils::settings::global_name, setting);
-          bool use_device_proxy = setting->GetValue() == 1.f;
-          renodx::mods::swapchain::use_device_proxy = use_device_proxy;
-          renodx::mods::swapchain::set_color_space = !use_device_proxy;
-          if (use_device_proxy) {
-            reshade::register_event<reshade::addon_event::present>(OnPresent);
-          } else {
-            shader_injection.custom_flip_uv_y = 0.f;
-          }
-          settings.push_back(setting);
-        }
-
-        {
-          auto* setting = new renodx::utils::settings::Setting{
-              .key = "SwapChainDeviceProxyBaseWaitIdle",
-              .value_type = renodx::utils::settings::SettingValueType::INTEGER,
-              .default_value = 0.f,
-              .label = "Base Wait Idle",
-              .section = "Display Proxy",
-              .labels = {"Off", "On"},
-              .is_global = true,
-              .is_visible = []() { return current_settings_mode >= 2; },
-          };
-          renodx::utils::settings::LoadSetting(renodx::utils::settings::global_name, setting);
-          bool use_device_proxy =
-              renodx::mods::swapchain::device_proxy_wait_idle_source = (setting->GetValue() == 1.f);
-          settings.push_back(setting);
-        }
-
-        {
-          auto* setting = new renodx::utils::settings::Setting{
-              .key = "SwapChainDeviceProxyProxyWaitIdle",
-              .value_type = renodx::utils::settings::SettingValueType::INTEGER,
-              .default_value = 0.f,
-              .label = "Proxy Wait Idle",
-              .section = "Display Proxy",
-              .labels = {"Off", "On"},
-              .is_global = true,
-              .is_visible = []() { return current_settings_mode >= 2; },
-          };
-          renodx::utils::settings::LoadSetting(renodx::utils::settings::global_name, setting);
-          bool use_device_proxy =
-              renodx::mods::swapchain::device_proxy_wait_idle_destination = (setting->GetValue() == 1.f);
-          settings.push_back(setting);
-        }
-
         // UI composite target after UberPost (Utils/Blit sRGB->linear writes it through an sRGB view,
         // the final blit copies it to the swap chain). It is at render resolution, which can differ
         // from the swap chain size, so match by aspect ratio.
@@ -580,58 +625,22 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
             .usage_include = reshade::api::resource_usage::render_target,
         });
 
-        for (const auto& [key, format] : UPGRADE_TARGETS) {
-          auto* setting = new renodx::utils::settings::Setting{
-              .key = "Upgrade_" + key,
-              .value_type = renodx::utils::settings::SettingValueType::INTEGER,
-              .default_value = (key == "R8G8B8A8_TYPELESS" || key == "R8G8B8A8_UNORM" || key == "R8G8B8A8_UNORM_SRGB")
-                                   ? UPGRADE_TYPE_OUTPUT_SIZE
-                                   : UPGRADE_TYPE_NONE,
-              .label = key,
-              .section = "Resource Upgrades",
-              .labels = {
-                  "Off",
-                  "Output size",
-                  "Output ratio",
-                  "Any size",
-              },
-              .is_global = true,
-              .is_visible = []() { return settings[0]->GetValue() >= 2; },
-          };
-          renodx::utils::settings::LoadSetting(renodx::utils::settings::global_name, setting);
-          settings.push_back(setting);
-
-          auto value = setting->GetValue();
-          if (value > 0) {
-            renodx::mods::swapchain::swap_chain_upgrade_targets.push_back({
-                .old_format = format,
-                .new_format = reshade::api::format::r16g16b16a16_float,
-                .ignore_size = (value == UPGRADE_TYPE_ANY),
-                .use_resource_view_cloning = true,
-                .aspect_ratio = static_cast<float>((value == UPGRADE_TYPE_OUTPUT_RATIO)
-                                                       ? renodx::mods::swapchain::SwapChainUpgradeTarget::BACK_BUFFER
-                                                       : renodx::mods::swapchain::SwapChainUpgradeTarget::ANY),
-                .usage_include = reshade::api::resource_usage::render_target,
-            });
-            std::stringstream s;
-            s << "Applying user resource upgrade for ";
-            s << format << ": " << value;
-            reshade::log::message(reshade::log::level::info, s.str().c_str());
-          }
-        }
-
         settings.push_back(new renodx::utils::settings::Setting{
             .value_type = renodx::utils::settings::SettingValueType::TEXT,
-            .label = "Version: 1.1.0",
+            .label = "Version: 1.2.0",
             .section = "Misc",
         });
+
+        reshade::register_event<reshade::addon_event::copy_resource>(OnCopyResource);
+        reshade::register_event<reshade::addon_event::copy_texture_region>(OnCopyTextureRegion);
 
         initialized = true;
       }
 
       break;
     case DLL_PROCESS_DETACH:
-      reshade::unregister_event<reshade::addon_event::present>(OnPresent);
+      reshade::unregister_event<reshade::addon_event::copy_resource>(OnCopyResource);
+      reshade::unregister_event<reshade::addon_event::copy_texture_region>(OnCopyTextureRegion);
       reshade::unregister_addon(h_module);
       break;
   }
