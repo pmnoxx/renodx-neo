@@ -7,19 +7,77 @@
 
 #define DEBUG_LEVEL_0
 
+// Keep in sync with version.txt, which the update check fetches from GitHub main.
+#define MOD_VERSION "1.2.1"
+
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
+
+#include <windows.h>
+
+#include <urlmon.h>
+#pragma comment(lib, "urlmon.lib")
+
+#include <atomic>
+#include <cstdio>
+#include <string>
+#include <thread>
 
 #include <embed/shaders.h>
 
 #include "../../mods/shader.hpp"
 #include "../../mods/swapchain.hpp"
+#include "../../utils/platform.hpp"
 #include "../../utils/render.hpp"
 #include "../../utils/resource_upgrade.hpp"
 #include "../../utils/settings.hpp"
 #include "./shared.h"
 
 namespace {
+
+// 0 idle, 1 checking, 2 done; update_result / update_available are written before the store of 2.
+std::atomic<int> update_state = 0;
+std::string update_result;
+bool update_available = false;
+
+int VersionNumber(const char* v) {
+  int a = 0;
+  int b = 0;
+  int c = 0;
+  sscanf_s(v, "%d.%d.%d", &a, &b, &c);
+  return (((a * 1000) + b) * 1000) + c;
+}
+
+void CheckForUpdates() {
+  std::string result = "Update check failed (no connection?)";
+  bool available = false;
+  const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
+  // Tick query skips the local URL cache.
+  const std::string url = "https://raw.githubusercontent.com/pmnoxx/renodx-neo/main/src/games/azur-promilia/version.txt?t="
+                          + std::to_string(GetTickCount64());
+  IStream* stream = nullptr;
+  if (SUCCEEDED(URLOpenBlockingStreamA(nullptr, url.c_str(), &stream, 0, nullptr))) {
+    std::string body;
+    char buf[4096];
+    ULONG n = 0;
+    while (SUCCEEDED(stream->Read(buf, sizeof(buf), &n)) && n > 0) body.append(buf, n);
+    stream->Release();
+    const std::string latest = body.substr(0, body.find_first_of("\r\n"));
+    if (VersionNumber(latest.c_str()) > 0) {
+      const int diff = VersionNumber(latest.c_str()) - VersionNumber(MOD_VERSION);
+      available = diff > 0;
+      result = available   ? "Update available: " + latest + " (installed " MOD_VERSION ")"
+               : diff == 0 ? "Up to date (" MOD_VERSION ")"
+                           : "Installed " MOD_VERSION " is newer than GitHub " + latest;
+    } else {
+      result = "Update check failed (no version on GitHub)";
+    }
+  }
+  if (com) CoUninitialize();
+  update_result = result;
+  update_available = available;
+  update_state = 2;
+}
 
 // uberpost/: all 22 desktop UberPost variants; 0xC8BC5058 / 0x29D16C42: sign-safe sRGB blits;
 // photofilter/: photo mode Composite (4 keyword variants) and LutFilter (2) without their SDR clamps;
@@ -513,7 +571,7 @@ bool OnCopyTextureRegion(reshade::api::command_list* cmd_list, reshade::api::res
 }  // namespace
 
 extern "C" __declspec(dllexport) constexpr const char* NAME = "RenoDX";
-extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v1.2.1";
+extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Azur Promilia v" MOD_VERSION;
 
 BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
   switch (fdw_reason) {
@@ -627,8 +685,33 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
 
         settings.push_back(new renodx::utils::settings::Setting{
             .value_type = renodx::utils::settings::SettingValueType::TEXT,
-            .label = "Version: 1.2.1",
+            .label = "Version: " MOD_VERSION,
             .section = "Misc",
+        });
+
+        settings.push_back(new renodx::utils::settings::Setting{
+            .value_type = renodx::utils::settings::SettingValueType::CUSTOM,
+            .section = "Misc",
+            .on_draw = []() {
+              const int state = update_state.load();
+              if (state == 1) {
+                ImGui::TextUnformatted("Checking for updates...");
+                return false;
+              }
+              if (ImGui::Button("Check for Updates")) {
+                update_state = 1;
+                // shortcut: detached thread, unloading the addon mid-check (a few seconds) could crash; join on detach if that shows up.
+                std::thread(CheckForUpdates).detach();
+              }
+              if (state == 2) {
+                ImGui::SameLine();
+                ImGui::TextUnformatted(update_result.c_str());
+                if (update_available && ImGui::Button("Download")) {
+                  renodx::utils::platform::LaunchURL("https://github.com/pmnoxx/renodx-neo/releases/download/snapshot/renodx-azur-promilia.addon64");
+                }
+              }
+              return false;
+            },
         });
 
         reshade::register_event<reshade::addon_event::copy_resource>(OnCopyResource);
