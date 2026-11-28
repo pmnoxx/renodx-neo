@@ -173,6 +173,10 @@ function Get-GitHubReleaseAssetDownloadInfo {
     'User-Agent' = 'renodx-setup'
     'Accept' = 'application/vnd.github+json'
   }
+  # Unauthenticated API calls share a 60/hour limit per runner IP; CI passes its token.
+  if ($env:GITHUB_TOKEN) {
+    $headers['Authorization'] = "Bearer $env:GITHUB_TOKEN"
+  }
   $releaseApiUrl = "https://api.github.com/repos/$Repo/releases/tags/$Tag"
   $originalSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 
