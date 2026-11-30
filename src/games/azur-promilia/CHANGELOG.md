@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.7 — 2026-11-29
+
+- Check for updates against the published snapshot version. CI publishes the version after verifying the matching signed add-on.
+
 ## 1.2.6 — 2026-11-29
 
 - Fixed UID Text remaining visible when set to Hidden. Hiding the UID changes only text opacity, preserving nearby HUD controls.

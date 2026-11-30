@@ -7,8 +7,8 @@
 
 #define DEBUG_LEVEL_0
 
-// Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.6"
+// Keep in sync with version.txt, which CI publishes after the snapshot add-on.
+#define MOD_VERSION "1.2.7"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
@@ -49,11 +49,11 @@ int VersionNumber(const char* v) {
 }
 
 void CheckForUpdates() {
-  std::string result = "Update check failed (no connection?)";
+  std::string result = "Could not check the published snapshot version";
   bool available = false;
   const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
   // Tick query skips the local URL cache.
-  const std::string url = "https://raw.githubusercontent.com/pmnoxx/renodx-neo/main/src/games/azur-promilia/version.txt?t="
+  const std::string url = "https://github.com/pmnoxx/renodx-neo/releases/download/snapshot/renodx-azur-promilia-version.txt?t="
                           + std::to_string(GetTickCount64());
   IStream* stream = nullptr;
   if (SUCCEEDED(URLOpenBlockingStreamA(nullptr, url.c_str(), &stream, 0, nullptr))) {
@@ -68,9 +68,9 @@ void CheckForUpdates() {
       available = diff > 0;
       result = available   ? "Update available: " + latest + " (installed " MOD_VERSION ")"
                : diff == 0 ? "Up to date (" MOD_VERSION ")"
-                           : "Installed " MOD_VERSION " is newer than GitHub " + latest;
+                           : "Installed " MOD_VERSION " is newer than snapshot " + latest;
     } else {
-      result = "Update check failed (no version on GitHub)";
+      result = "The published snapshot has no valid version";
     }
   }
   if (com) CoUninitialize();

@@ -12,6 +12,10 @@ permissions:
   packages: write
   contents: write
 
+concurrency:
+  group: snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
@@ -118,7 +122,26 @@ jobs:
           automatic_release_tag: snapshot
           title: RenoDX Snapshot Build
           files: githubrelease/*
-      
+
+      - name: Publish Azur Promilia snapshot version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $addon = 'renodx-azur-promilia.addon64'
+          $expectedDigest = 'sha256:' + (Get-FileHash "githubrelease/$addon" -Algorithm SHA256).Hash
+          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/snapshot"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the snapshot release.' }
+          $release = $releaseJson | ConvertFrom-Json
+          $asset = $release.assets | Where-Object { $_.name -eq $addon -and $_.state -eq 'uploaded' }
+          if ($asset.digest -ne $expectedDigest) { throw "The snapshot does not contain the signed $addon from this build." }
+
+          $versionAsset = "renodx-azur-promilia-version.txt"
+          Copy-Item src/games/azur-promilia/version.txt "$env:RUNNER_TEMP/$versionAsset"
+          gh release upload snapshot "$env:RUNNER_TEMP/$versionAsset" --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the Azur Promilia snapshot version.' }
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

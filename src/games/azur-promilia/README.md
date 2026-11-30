@@ -1,6 +1,6 @@
 # RenoDX for Azur Promilia
 
-**Version:** 1.2.6
+**Version:** 1.2.7
 
 An experimental RenoDX addon for Azur Promilia. It upgrades the game's post-processing and UI resources for HDR output and provides tone mapping, color grading, display output, and optional UI ID hiding controls.
 
@@ -19,6 +19,8 @@ The addon version is also shown at the bottom of the settings UI under **Misc**.
 ## Build
 
 Build the `azur-promilia` target. The expected artifact is `renodx-azur-promilia.addon64`.
+
+The version check reads `renodx-azur-promilia-version.txt` from the GitHub snapshot release. CI uploads it after verifying that the release contains the signed add-on from the same build.
 
 ## Manual verification
 
