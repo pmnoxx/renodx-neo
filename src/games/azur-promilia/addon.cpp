@@ -8,7 +8,7 @@
 #define DEBUG_LEVEL_0
 
 // Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.3"
+#define MOD_VERSION "1.2.4"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
@@ -82,7 +82,7 @@ void CheckForUpdates() {
 // uberpost/: all 22 desktop UberPost variants; 0xC8BC5058 / 0x29D16C42: sign-safe sRGB blits;
 // photofilter/: photo mode Composite (4 keyword variants) and LutFilter (2) without their SDR clamps;
 // 0xF7657A0B: FinalPost AA without its output clamp;
-// 0x32A3A775 / 0xBDA4C736: TMP and UI/Default vertex shaders (UID hiding).
+// 0x32A3A775: TMP vertex shader (UID text hiding).
 renodx::mods::shader::CustomShaders custom_shaders = {__ALL_CUSTOM_SHADERS};
 
 ShaderInjectData shader_injection;
