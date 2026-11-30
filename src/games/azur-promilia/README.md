@@ -20,9 +20,13 @@ The addon version is also shown at the bottom of the settings UI under **Misc**.
 
 Build the `azur-promilia` target. The expected artifact is `renodx-azur-promilia.addon64`.
 
-The version check reads `renodx-azur-promilia-version.txt` from the GitHub snapshot release. CI uploads it after verifying that the release contains the signed add-on from the same build.
+In update-enabled builds, **Misc → Update** downloads the Azur Promilia add-on from the GitHub Snapshot release into the current add-on directory. It verifies the Authenticode signature against the public key built from `renodx-neo-signing-public-key.pem` and checks the signed add-on identity and build version. It then renames the current add-on to `.addon64.version_1_2_7` (using the installed version) and puts the verified download at the original path. If that backup name already exists, it adds the installed file's build number to preserve the earlier backup.
+
+Restart the game to load the updated add-on. If DevKit is installed, use a compatible build before restarting. Builds compiled without the updater keep the version check and download link.
 
 ## Manual verification
+
+In an update-enabled build with a newer signed Snapshot available, click **Update** in **Misc** and confirm the original file becomes the versioned backup and the new file occupies the original name. Restart and confirm ReShade loads the new build. A file signed with another key, a tampered download, or an older build should leave the installed add-on in place.
 
 Load the addon through ReShade in Azur Promilia, confirm the RenoDX settings appear, and check that the three listed resource upgrades use Output size by default. Verify HDR output and tone mapping in game.
 

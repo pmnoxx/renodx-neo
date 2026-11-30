@@ -71,7 +71,7 @@ jobs:
           & "$env:RUNNER_TEMP/$name/bin/clang-cl.exe" --version
 
       - name: Configure CMake (x64)
-        run: cmake --preset clang-x64 -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+        run: cmake --preset clang-x64 -DRENODX_ENABLE_ADDON_UPDATES=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
 
       - name: Build (x64)
         run: .\scripts\build-games.ps1

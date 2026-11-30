@@ -9,12 +9,14 @@
 
 // Keep in sync with version.txt, which CI publishes after the snapshot add-on.
 #define MOD_VERSION "1.2.7"
+#define RENODX_UPDATE_BACKUP_VERSION MOD_VERSION
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
 
 #include <windows.h>
 
+#ifndef RENODX_UPDATE_ASSET
 #include <urlmon.h>
 #pragma comment(lib, "urlmon.lib")
 
@@ -22,8 +24,13 @@
 #include <cstdio>
 #include <string>
 #include <thread>
+#endif
 
 #include <embed/shaders.h>
+
+#ifdef RENODX_UPDATE_ASSET
+#include "../../utils/addon_update.hpp"
+#endif
 
 #include "../../mods/shader.hpp"
 #include "../../mods/swapchain.hpp"
@@ -35,6 +42,7 @@
 
 namespace {
 
+#ifndef RENODX_UPDATE_ASSET
 // 0 idle, 1 checking, 2 done; update_result / update_available are written before the store of 2.
 std::atomic<int> update_state = 0;
 std::string update_result;
@@ -78,6 +86,7 @@ void CheckForUpdates() {
   update_available = available;
   update_state = 2;
 }
+#endif
 
 // uberpost/: all 22 desktop UberPost variants; 0xC8BC5058 / 0x29D16C42: sign-safe sRGB blits;
 // photofilter/: photo mode Composite (4 keyword variants) and LutFilter (2) without their SDR clamps;
@@ -693,6 +702,7 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
             .value_type = renodx::utils::settings::SettingValueType::CUSTOM,
             .section = "Misc",
             .on_draw = []() {
+#ifndef RENODX_UPDATE_ASSET
               const int state = update_state.load();
               if (state == 1) {
                 ImGui::TextUnformatted("Checking for updates...");
@@ -704,9 +714,13 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
                 std::thread(CheckForUpdates).detach();
               }
               ImGui::SameLine();
+#endif
               if (ImGui::Button("Changelog")) {
                 renodx::utils::platform::LaunchURL("https://github.com/pmnoxx/renodx-neo/blob/main/src/games/azur-promilia/CHANGELOG.md");
               }
+#ifdef RENODX_UPDATE_ASSET
+              renodx::utils::addon_update::DrawOverlay();
+#else
               if (state == 2) {
                 ImGui::SameLine();
                 ImGui::TextUnformatted(update_result.c_str());
@@ -714,6 +728,7 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
                   renodx::utils::platform::LaunchURL("https://github.com/pmnoxx/renodx-neo/releases/download/snapshot/renodx-azur-promilia.addon64");
                 }
               }
+#endif
               return false;
             },
         });
