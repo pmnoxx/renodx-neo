@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5 — 2026-11-29
+
+- UID Text defaults to Visible.
+
 ## 1.2.4 — 2026-11-29
 
 - Fixed Anima cards and counts being clipped or hidden when UID Text was set to Hidden.

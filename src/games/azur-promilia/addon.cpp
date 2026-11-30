@@ -8,7 +8,7 @@
 #define DEBUG_LEVEL_0
 
 // Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.4"
+#define MOD_VERSION "1.2.5"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
@@ -337,7 +337,7 @@ renodx::utils::settings::Settings settings = {
         .key = "HideUid",
         .binding = &shader_injection.custom_hide_uid,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
-        .default_value = 1.f,
+        .default_value = 0.f,
         .label = "UID Text",
         .section = "User Interface",
         .tooltip = "Hides the UID label in the bottom-left corner",
