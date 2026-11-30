@@ -8,7 +8,7 @@
 #define DEBUG_LEVEL_0
 
 // Keep in sync with version.txt, which the update check fetches from GitHub main.
-#define MOD_VERSION "1.2.5"
+#define MOD_VERSION "1.2.6"
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>

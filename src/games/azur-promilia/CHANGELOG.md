@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6 — 2026-11-29
+
+- Fixed UID Text remaining visible when set to Hidden. Hiding the UID changes only text opacity, preserving nearby HUD controls.
+
 ## 1.2.5 — 2026-11-29
 
 - UID Text defaults to Visible.
