@@ -69,6 +69,18 @@ Build the project
 
 * `cmake --build --preset clang-x64-release`
 
+## Snapshot versions
+
+The GitHub `snapshot` release includes `snapshot-versions.json` after CI verifies
+that each uploaded add-on matches the signed binary from the build. Each entry
+is keyed by the full asset filename and contains `version`, `file_version`
+(the Windows file version), and `sha256` (the signed asset's SHA-256 hash).
+
+For games with a declared release version, keep `src/games/<game>/version.txt`
+in sync when bumping the mod version. Other games use their Windows file version
+as `version`. Existing Azur Promilia clients also use the
+`renodx-azur-promilia-version.txt` asset.
+
 ## Release signing
 
 Nightly and Snapshot sign every staged `.addon32` and `.addon64` before publishing.
