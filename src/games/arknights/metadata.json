@@ -1,0 +1,11 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/clshortfuse/renodx/renodx-metadata-schema.json",
+  "id": "arknights",
+  "title": "Arknights",
+  "status": "experimental",
+  "deploy": {
+    "game_exe": "Arknights.exe",
+    "api": "d3d11",
+    "architecture": "x64"
+  }
+}
