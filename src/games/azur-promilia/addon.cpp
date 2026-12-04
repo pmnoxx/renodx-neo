@@ -9,7 +9,7 @@
 #define RENODX_UPDATE_IN_CUSTOM_SETTINGS
 
 // Keep in sync with version.txt, which CI publishes after the snapshot add-on.
-#define MOD_VERSION "1.2.8"
+#define MOD_VERSION "1.2.9"
 #define RENODX_UPDATE_BACKUP_VERSION MOD_VERSION
 
 #include <deps/imgui/imgui.h>
@@ -217,7 +217,7 @@ renodx::utils::settings::Settings settings = {
     new renodx::utils::settings::Setting{
         .key = "ToneMapHueShift",
         .binding = &shader_injection.tone_map_hue_shift,
-        .default_value = 50.f,
+        .default_value = 0.f,
         .label = "Hue Shift",
         .section = "Tone Mapping",
         .tooltip = "Hue-shift emulation strength.",
@@ -449,7 +449,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ToneMapScaling", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 0.f);
-          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 50.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 100.f);
           renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
@@ -471,6 +471,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ToneMapType", 3.f);
           renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 2.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 1.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 0.f);
           renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
@@ -492,7 +493,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ToneMapScaling", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 2.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 1.f);
-          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 50.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 100.f);
           renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);

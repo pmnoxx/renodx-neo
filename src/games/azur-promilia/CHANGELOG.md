@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.9 — 2026-12-04
+
+- Hue Shift defaults to 0, and every preset (Vanilla, HDR Look, HDR Look 2) sets it to 0. Hue shift taken from the SDR grade turned brightly lit skin yellow-green.
+
 ## 1.2.8 — 2026-12-04
 
 - **HDR Look 2** preset Hue Shift set to 50. At 100, brightly lit skin in cutscene close-ups turned yellow-green.
