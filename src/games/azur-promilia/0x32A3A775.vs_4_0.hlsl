@@ -146,12 +146,16 @@ void main(
   r0.xy = float2(0.001953125,0.001953125) * r0.zw;
   o6.xy = r0.xy * cb0[34].xy + cb0[34].zw;
   o6.zw = r0.xy * cb0[35].xy + cb0[35].zw;
-  // The UID sits at the positive Y edge of the vertically flipped UI target.
+  // The ping and UID sit side by side at the positive Y edge of the flipped UI target.
   // Mask glyph opacity so neighboring UI geometry keeps its original positions.
-  if (CUSTOM_HIDE_UID != 0.f && o0.w > 0.f) {
+  if ((CUSTOM_HIDE_UID != 0.f || CUSTOM_PING_FADE > 0.f) && o0.w > 0.f) {
     const float2 ndc = o0.xy / o0.w;
-    if (ndc.x > -0.864f && ndc.x < -0.684f && ndc.y > 0.95f && ndc.y < 1.02f) {
-      o1.w = 0.f;
+    if (ndc.y > 0.95f && ndc.y < 1.02f) {
+      if (CUSTOM_HIDE_UID != 0.f && ndc.x > -0.864f && ndc.x < -0.684f) {
+        o1.w = 0.f;
+      } else if (ndc.x > -0.945f && ndc.x < -0.864f) {
+        o1.w *= 1.f - CUSTOM_PING_FADE;
+      }
     }
   }
   return;

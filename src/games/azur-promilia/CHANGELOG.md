@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.8 — 2026-12-04
+
+- **HDR Look 2** preset Hue Shift set to 50. At 100, brightly lit skin in cutscene close-ups turned yellow-green.
+- **User Interface → Ping Opacity** fades or hides the bottom-left latency readout and signal bars, independent of **UID Text**.
+
 ## 1.2.7 — 2026-11-29
 
 - Check for updates against the published snapshot version. CI publishes the version after verifying the matching signed add-on.

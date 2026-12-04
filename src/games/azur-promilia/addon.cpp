@@ -6,15 +6,18 @@
 #define ImTextureID ImU64
 
 #define DEBUG_LEVEL_0
+#define RENODX_UPDATE_IN_CUSTOM_SETTINGS
 
 // Keep in sync with version.txt, which CI publishes after the snapshot add-on.
-#define MOD_VERSION "1.2.7"
+#define MOD_VERSION "1.2.8"
 #define RENODX_UPDATE_BACKUP_VERSION MOD_VERSION
 
 #include <deps/imgui/imgui.h>
 #include <include/reshade.hpp>
 
 #include <windows.h>
+
+#include <algorithm>
 
 #ifndef RENODX_UPDATE_ASSET
 #include <urlmon.h>
@@ -91,7 +94,7 @@ void CheckForUpdates() {
 // uberpost/: all 22 desktop UberPost variants; 0xC8BC5058 / 0x29D16C42: sign-safe sRGB blits;
 // photofilter/: photo mode Composite (4 keyword variants) and LutFilter (2) without their SDR clamps;
 // 0xF7657A0B: FinalPost AA without its output clamp;
-// 0x32A3A775: TMP vertex shader (UID text hiding).
+// 0x32A3A775: TMP vertex shader (UID and ping text); 0xBDA4C736: UI vertex shader (ping icon).
 renodx::mods::shader::CustomShaders custom_shaders = {__ALL_CUSTOM_SHADERS};
 
 ShaderInjectData shader_injection;
@@ -353,6 +356,16 @@ renodx::utils::settings::Settings settings = {
         .labels = {"Visible", "Hidden"},
     },
     new renodx::utils::settings::Setting{
+        .key = "PingOpacity",
+        .binding = &shader_injection.custom_ping_fade,
+        .default_value = 100.f,
+        .label = "Ping Opacity",
+        .section = "User Interface",
+        .tooltip = "Sets the opacity of the ping display in the bottom-left corner",
+        .format = "%.0f%%",
+        .parse = [](float value) { return 1.f - std::clamp(value, 0.f, 100.f) * 0.01f; },
+    },
+    new renodx::utils::settings::Setting{
         .key = "SwapChainCustomColorSpace",
         .binding = &shader_injection.swap_chain_custom_color_space,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
@@ -479,7 +492,7 @@ renodx::utils::settings::Settings settings = {
           renodx::utils::settings::UpdateSetting("ToneMapScaling", 0.f);
           renodx::utils::settings::UpdateSetting("ToneMapWorkingColorSpace", 2.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueProcessor", 1.f);
-          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 100.f);
+          renodx::utils::settings::UpdateSetting("ToneMapHueShift", 50.f);
           renodx::utils::settings::UpdateSetting("ToneMapHueCorrection", 100.f);
           renodx::utils::settings::UpdateSetting("ColorGradeExposure", 1.f);
           renodx::utils::settings::UpdateSetting("ColorGradeHighlights", 50.f);
